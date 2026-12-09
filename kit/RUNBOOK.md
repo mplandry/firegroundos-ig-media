@@ -22,6 +22,9 @@ A story goes out every day. Feed:
 | Sat | Reel |
 | Sun | Voiced reel (ElevenLabs voiceover), if Michael's audio is in the library; otherwise story only |
 
+## Planned posts (Michael-approved topics; these override the normal pillar pick on that date)
+- **2026-12-15 (Tue) carousel: "5 ways to run a faster PAR."** A useful, not salesy explainer, with FiregroundOS as one of the five. Slides: cover → (1) PAR by division/group: the IC calls division supervisors, not every company ("Division A, PAR, 3 companies, 11 members") → (2) PAR by exception: only a company that can't confirm answers; needs strong radio discipline → (3) accountability officer at entry points checking tags/passports against who actually went in → (4) benchmark PARs at key events (primary all clear, going defensive, MAYDAY), not just on the timer → (5) tap-to-confirm on a command board: unconfirmed units stand out and the time is logged (FiregroundOS; use a REAL PAR screenshot from library/ if there is one, otherwise a text slide) → CTA slide. Caption: practical tone, end by asking "How does your department run PAR?" to drive comments. Don't name SCBA or tracker vendors.
+
 ## Weekly voiced reel (ElevenLabs)
 - **Friday's preview** also includes Sunday's voiceover script: 45 to 75 words (about 20 to 30 seconds), plain spoken English, a hook in the first sentence, ending "Free 5-day trial, link in bio." Also include a numbered shot list (6 to 10 beats) saying which real library screenshot goes under each line. Save the script as `posts/<sunday-date>/voice_script.md`.
 - Michael makes the MP3 in ElevenLabs and uploads it to `library/audio/<sunday-date>.mp3` in the GitHub repo (on github.com: open library, Add file, Upload files; the audio folder is created when the path is typed). He can also drop it in Fireground OS/Instagram/Screens and ask Claude to sync it.
