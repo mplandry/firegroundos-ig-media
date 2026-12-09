@@ -8,6 +8,9 @@ spec.json:
   "feed": {
     "type": "reel" | "carousel" | "photo",
     # reel:     "frames": [{"shot":..,"crop":..,"word":"BIG WORD"}, ... 5 frames] (0.6 s each => 3.0 s)
+    # voiced:   "audio": "audio/2026-12-13.mp3" (path inside shots_dir, Michael's ElevenLabs file),
+    #           "frames": [{"shot":..,"crop":..,"word":"on-screen text","weight":1}, ...]  (6-12 frames;
+    #           the audio length is split across frames by weight; reel length = audio length)
     # carousel: "slides": [{"kind":"cover","kicker":..,"headline":..,"sub":..},
     #                      {"kind":"shot","kicker":..,"title":..,"body":..,"shot":..,"crop":..},
     #                      {"kind":"text","kicker":..,"headline":..,"body":..},
@@ -192,6 +195,28 @@ def make_reel(frames, out_dir):
            "-r", "30", "-c:a", "aac", "-b:a", "128k", "-shortest", "-movflags", "+faststart", str(out_dir / "reel.mp4")]
     subprocess.run(cmd, check=True, capture_output=True)
 
+def audio_seconds(path):
+    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)],
+                       check=True, capture_output=True, text=True)
+    return float(r.stdout.strip())
+
+def make_voiced_reel(frames, weights, audio, out_dir):
+    total = audio_seconds(audio) + 0.4          # small tail so the voice isn't clipped
+    if not 3 <= total <= 90:
+        raise SystemExit(f"audio is {total:.1f}s; voiced reels should be 3-90 s")
+    durs = [total * w / sum(weights) for w in weights]
+    inputs, filters = [], []
+    for i, (f, d) in enumerate(zip(frames, durs)):
+        n = max(1, round(d * 30))
+        inputs += ["-loop", "1", "-t", f"{d:.3f}", "-i", f]
+        filters.append(f"[{i}:v]scale=1188:2112,zoompan=z='min(1+0.0008*on,1.06)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={n}:s=1080x1920:fps=30,trim=duration={d:.3f},setpts=PTS-STARTPTS[v{i}]")
+    k = len(frames)
+    fc = ";".join(filters) + ";" + "".join(f"[v{i}]" for i in range(k)) + f"concat=n={k}:v=1:a=0,format=yuv420p[v]"
+    cmd = ["ffmpeg", "-y", *inputs, "-i", str(audio), "-filter_complex", fc + f";[{k}:a]apad,atrim=0:{total:.3f}[a]",
+           "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-profile:v", "high", "-r", "30",
+           "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(out_dir / "reel.mp4")]
+    subprocess.run(cmd, check=True, capture_output=True)
+
 async def main(spec_path, shots, out):
     spec = json.loads(Path(spec_path).read_text())
     out = Path(out); out.mkdir(parents=True, exist_ok=True)
@@ -207,7 +232,7 @@ async def main(spec_path, shots, out):
             jobs.append((slide_html(s, shots, tmp, i, len(sl)), 1080, 1350, str(out / f"slide_{i:02d}.jpg")))
     elif t == "photo":
         jobs.append((photo_html(feed, shots, tmp), 1080, 1350, str(out / "photo.jpg")))
-    elif t == "reel":
+    elif t in ("reel", "voiced"):
         for i, fr in enumerate(feed["frames"]):
             jobs.append((reel_frame_html(fr, shots, tmp, i), 1080, 1920, str(tmp / f"frame_{i}.jpg")))
     from playwright.async_api import async_playwright
@@ -216,6 +241,10 @@ async def main(spec_path, shots, out):
     if t == "reel":
         frames = [str(tmp / f"frame_{i}.jpg") for i in range(len(feed["frames"]))]
         make_reel(frames, out)
+    if t == "voiced":
+        frames = [str(tmp / f"frame_{i}.jpg") for i in range(len(feed["frames"]))]
+        make_voiced_reel(frames, [fr.get("weight", 1) for fr in feed["frames"]], Path(shots) / feed["audio"], out)
+    if t in ("reel", "voiced"):
         Image.open(frames[0]).save(out / "reel_cover.jpg", quality=92)
     if feed.get("caption"):
         (out / "caption.txt").write_text(feed["caption"])

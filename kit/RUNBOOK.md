@@ -20,7 +20,13 @@ A story goes out every day. Feed:
 | Thu | Reel |
 | Fri | Photo post (stat, quote, or one big screenshot) |
 | Sat | Reel |
-| Sun | none (story only) |
+| Sun | Voiced reel (ElevenLabs voiceover), if Michael's audio is in the library; otherwise story only |
+
+## Weekly voiced reel (ElevenLabs)
+- **Friday's preview** also includes Sunday's voiceover script: 45 to 75 words (about 20 to 30 seconds), plain spoken English, a hook in the first sentence, ending "Free 5-day trial, link in bio." Also include a numbered shot list (6 to 10 beats) saying which real library screenshot goes under each line. Save the script as `posts/<sunday-date>/voice_script.md`.
+- Michael makes the MP3 in ElevenLabs and uploads it to `library/audio/<sunday-date>.mp3` in the GitHub repo (on github.com: open library, Add file, Upload files; the audio folder is created when the path is typed). He can also drop it in Fireground OS/Instagram/Screens and ask Claude to sync it.
+- **Sunday's run:** if `library/audio/<today>.mp3` exists, build a `"type": "voiced"` feed item (frames follow the shot list; give longer lines a bigger `weight`; reel length = audio length) and caption it (600 to 1,500 characters; the long-caption rule is for the 3-second reels). If there's no audio, do story only and remind Michael in one line.
+- Michael's ElevenLabs voice: not specified yet. Write for a calm, confident, firehouse-plain voice unless he names one.
 
 ## Content pillars (rotate; no repeat of the same pillar in the feed within 7 days, check the log)
 1. PAR / accountability: 20-minute PAR clock, who's on air past 20 minutes, personnel per unit
@@ -64,6 +70,7 @@ Stories: rotate shorter hooks such as a single screenshot with a question ("When
 ## Formats (renderer: `kit/render.py`)
 - Story: 1080x1920 JPEG.
 - Reel: 1080x1920 MP4, 5 frames x 0.6 s = 3.0 s (Instagram's minimum length), silent audio track. Cover = first frame.
+- Voiced reel: 1080x1920 MP4, 6 to 12 frames over the length of Michael's ElevenLabs audio (`"type": "voiced"`, `"audio": "audio/<date>.mp3"`). Publish with create_video_post like a reel.
 - Carousel / photo: 1080x1350 (4:5) JPEG.
 - Text emphasis: wrap a word in *asterisks* to make it red. Keep headlines short (2 to 6 words for reels).
 
